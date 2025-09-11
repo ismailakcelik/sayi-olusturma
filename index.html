@@ -26,7 +26,7 @@
       border-radius: 12px;
       box-shadow: 0 0 10px rgba(0,0,0,0.2);
       width: 95%;
-      max-width: 850px;
+      max-width: 1440px;
       text-align: center;
     }
 
@@ -61,12 +61,13 @@
     }
     .btn:hover { background-color: #45a049; }
 
-    #sonSayi { font-size: 40px; font-weight: bold; margin: 10px 0; }
+    #sonSayi { font-size: 100px; font-weight: bold; margin: 10px 0; }
 
-    /* 👇 Öğrenci listesi ve kutuları Bir İşlem oyunundaki gibi */
+    /* 👇 Öğrenci listesi ve kutuları ortalanmış */
     .ogrenci-listesi {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
       gap: 10px;
       margin-top: 25px;
       max-height: 300px;
@@ -159,9 +160,9 @@
 <body>
   <div class="kapsayici">
     <div id="girisEkrani">
-      <h3>📝 Etkinliğin Başlığını ve Öğrenci Adlarını Girin 📝</h3>
+      <h3>📝 Etkinliğin Başlığını ve Katılımcı Adlarını Girin 📝</h3>
       <input type="text" id="baslikInput" placeholder="Etkinlik Başlığı" style="width:100%;"><br>
-      <textarea id="ogrenciTextarea" placeholder="Öğrenci isimlerini her satıra bir tane olacak şekilde yazınız."></textarea><br>
+      <textarea id="ogrenciTextarea" placeholder="Katılımcı isimlerini her satıra bir tane olacak şekilde yazınız."></textarea><br>
       <button class="btn" onclick="basla()">🏁 BAŞLA 🏁</button>
     </div>
 
@@ -176,7 +177,7 @@
       <div id="sonSayi">–</div>
       <div class="ogrenci-listesi" id="ogrenciler"></div>
       <div id="puanAlani">
-        <button class="btn puan-butonu" onclick="puanTablosunuGoster()">🥇🥈🥉 Puan Tablosu 🥉🥈🥇</button>
+        <button class="btn puan-butonu" onclick="togglePuanTablosu()">🥇🥈🥉 Puan Tablosu 🥉🥈🥇</button>
         <div id="ilk-uc-wrapper"></div>
         <div id="puanTablosu" class="hidden">
           <h4>🥇🥈🥉 Puan Tablosu 🥉🥈🥇</h4>
@@ -226,11 +227,17 @@
         div.className="ogrenci"; div.textContent=isim;
         div.onclick=function(){
           if(div.classList.contains("dogru")){
-            div.classList.remove("dogru"); puanlar[isim]=Math.max(0,puanlar[isim]-1);
-          } else {div.classList.add("dogru"); puanlar[isim]++;}
+            div.classList.remove("dogru");
+            puanlar[isim]=Math.max(0,puanlar[isim]-1);
+          } else {
+            div.classList.add("dogru");
+            puanlar[isim]++;
+          }
+          puanTablosunuGuncelle();
         };
         ogrenciAlani.appendChild(div);
       });
+      puanTablosunuGuncelle();
     }
 
     function sayiUret(){
@@ -245,9 +252,8 @@
       document.body.style.backgroundColor=renkler[Math.floor(Math.random()*renkler.length)];
     }
 
-    function puanTablosunuGoster(){
+    function puanTablosunuGuncelle(){
       const tabloGovde=document.getElementById("puanTabloGovde");
-      const panel=document.getElementById("puanTablosu");
       tabloGovde.innerHTML="";
       const sirali=[...ogrenciler].sort((a,b)=>puanlar[b]-puanlar[a]);
 
@@ -280,8 +286,10 @@
           tabloGovde.appendChild(tr);
         }
       });
+    }
 
-      panel.classList.toggle("hidden");
+    function togglePuanTablosu(){
+      document.getElementById("puanTablosu").classList.toggle("hidden");
     }
   </script>
 </body>
