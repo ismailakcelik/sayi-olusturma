@@ -63,7 +63,7 @@
 
     #sonSayi { font-size: 100px; font-weight: bold; margin: 10px 0; }
 
-    /* 👇 Öğrenci listesi ve kutuları ortalanmış */
+    /* 👇 Öğrenci listesi */
     .ogrenci-listesi {
       display: flex;
       flex-wrap: wrap;
@@ -89,31 +89,14 @@
       transition: 0.3s;
     }
 
-    .ogrenci:hover {
-      transform: scale(1.05);
-    }
+    .ogrenci:hover { transform: scale(1.05); }
 
     .dogru {
       background-color: #ffcc80 !important;
       font-weight: bold; box-shadow: 0 0 8px rgba(0,0,0,0.2);
     }
 
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-    th, td { border: 1px solid #ccc; padding: 6px; font-size: 14px; text-align: center; }
-
-    #puanAlani { margin-top: 20px; }
-    .puan-butonu { background-color: #2196F3; }
-
-    #puanTablosu { margin-top: 15px; }
-    #puanTablosu table {
-      width: 60%; margin: 10px auto; border-collapse: collapse;
-      box-shadow: 0 0 5px rgba(0,0,0,0.1);
-    }
-    #puanTablosu th, #puanTablosu td {
-      padding: 6px 10px; font-size: 14px; text-align: center; border: 1px solid #ccc;
-    }
-    #puanTablosu h4 { margin-top: 10px; margin-bottom: 8px; }
-
+    /* 🏆 İlk 3 kutuları */
     .ilk-uc-wrapper {
       display: flex; justify-content: center; gap: 20px;
       margin-bottom: 15px; flex-wrap: wrap;
@@ -155,6 +138,9 @@
       background: #4CAF50; color: #fff; cursor: pointer; font-size: 14px;
     }
     .modal-icerik button:hover { background: #45a049; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border: 1px solid #ccc; padding: 6px; font-size: 14px; text-align: center; }
   </style>
 </head>
 <body>
@@ -177,16 +163,7 @@
       <div id="sonSayi">–</div>
       <div class="ogrenci-listesi" id="ogrenciler"></div>
       <div id="puanAlani">
-        <button class="btn puan-butonu" onclick="togglePuanTablosu()">🥇🥈🥉 Puan Tablosu 🥉🥈🥇</button>
-        <div id="ilk-uc-wrapper"></div>
-        <div id="puanTablosu" class="hidden">
-          <h4>🥇🥈🥉 Puan Tablosu 🥉🥈🥇</h4>
-          <div class="ilk-uc-container"></div>
-          <table>
-            <thead><tr><th>İsim</th><th>Puan</th></tr></thead>
-            <tbody id="puanTabloGovde"></tbody>
-          </table>
-        </div>
+        <button class="btn puan-butonu" onclick="puanModalAc()">🥇🥈🥉 Puan Tablosu 🥉🥈🥇</button>
       </div>
     </div>
   </div>
@@ -194,11 +171,25 @@
   <!-- ✍️ Footer imza -->
   <div class="footer">made by İSMAİL AKÇELİK</div>
 
-  <!-- Modal -->
+  <!-- Uyarı Modal -->
   <div id="uyariModal" class="modal">
     <div class="modal-icerik">
       <p id="uyariMesaji"></p>
       <button onclick="modalKapat()">Tamam</button>
+    </div>
+  </div>
+
+  <!-- 📊 Puan Tablosu Modal -->
+  <div id="puanModal" class="modal">
+    <div class="modal-icerik" style="max-width:600px; width:90%;">
+      <h3>🥇🥈🥉 Puan Tablosu 🥉🥈🥇</h3>
+      <div id="ilk-uc-wrapper" class="ilk-uc-wrapper"></div>
+      <table>
+        <thead><tr><th>İsim</th><th>Puan</th></tr></thead>
+        <tbody id="puanTabloGovde"></tbody>
+      </table>
+      <br>
+      <button onclick="puanModalKapat()">Kapat</button>
     </div>
   </div>
 
@@ -244,7 +235,7 @@
       const min=parseInt(document.getElementById("minBasamak").value);
       const max=parseInt(document.getElementById("maxBasamak").value);
       if(isNaN(min)||isNaN(max)){uyariGoster("Lütfen basamak aralıklarını yazınız.");return;}
-      if(min<1||max>9||min>max){alert("Lütfen geçerli bir basamak aralığı girin (1-9).");return;}
+      if(min<1||max>9||min>max){uyariGoster("Lütfen geçerli bir basamak aralığı girin (1-9).");return;}
       const minDeger=Math.pow(10,min-1),maxDeger=Math.pow(10,max)-1;
       const sayi=Math.floor(Math.random()*(maxDeger-minDeger+1))+minDeger;
       document.getElementById("sonSayi").textContent=sayi;
@@ -252,44 +243,60 @@
       document.body.style.backgroundColor=renkler[Math.floor(Math.random()*renkler.length)];
     }
 
-    function puanTablosunuGuncelle(){
-      const tabloGovde=document.getElementById("puanTabloGovde");
-      tabloGovde.innerHTML="";
-      const sirali=[...ogrenciler].sort((a,b)=>puanlar[b]-puanlar[a]);
-
-      const ilkUcDiv=document.createElement("div");
-      ilkUcDiv.className="ilk-uc-wrapper";
-
-      let uniqueScores=[...new Set(sirali.map(isim=>puanlar[isim]))].slice(0,3);
-      uniqueScores.forEach((puan,index)=>{
-        const ayniPuanli=sirali.filter(isim=>puanlar[isim]===puan);
-        if(ayniPuanli.length>0){
-          const kutu=document.createElement("div");
-          kutu.className=`ilk-uc-kutu ilk-${index+1}`;
-          let madalya=index===0?"🥇":index===1?"🥈":"🥉";
-          kutu.innerHTML=`<span class="madalya">${madalya}</span>`;
-          ayniPuanli.forEach(isim=>{
-            kutu.innerHTML+=`<div class="isim">${isim}</div>`;
-          });
-          kutu.innerHTML+=`<div class="puan">(${puan})</div>`;
-          ilkUcDiv.appendChild(kutu);
-        }
-      });
-
-      const ilkUcContainer=document.querySelector(".ilk-uc-container");
-      ilkUcContainer.innerHTML=""; ilkUcContainer.appendChild(ilkUcDiv);
-
-      sirali.forEach(isim=>{
-        if(!uniqueScores.includes(puanlar[isim])){
-          const tr=document.createElement("tr");
-          tr.innerHTML=`<td>${isim}</td><td>${puanlar[isim]}</td>`;
-          tabloGovde.appendChild(tr);
-        }
-      });
+    function puanModalAc(){
+      document.getElementById("puanModal").style.display="flex";
+    }
+    function puanModalKapat(){
+      document.getElementById("puanModal").style.display="none";
     }
 
-    function togglePuanTablosu(){
-      document.getElementById("puanTablosu").classList.toggle("hidden");
+    // ESC ve modal dışına tıklama ile kapatma
+    window.addEventListener("keydown", e => {
+      if(e.key==="Escape"){ puanModalKapat(); modalKapat(); }
+    });
+    window.addEventListener("click", e => {
+      if(e.target.classList.contains("modal")){ 
+        e.target.style.display="none"; 
+      }
+    });
+
+    function puanTablosunuGuncelle(){
+      const govde=document.getElementById("puanTabloGovde");
+      const ilkUcWrapper=document.getElementById("ilk-uc-wrapper");
+      govde.innerHTML="";
+      ilkUcWrapper.innerHTML="";
+
+      // Sıralama
+      const sirali=Object.entries(puanlar).sort((a,b)=>b[1]-a[1]);
+
+      // Gruplama (puan bazlı)
+      const gruplar={};
+      sirali.forEach(([isim,puan])=>{
+        if(!gruplar[puan]) gruplar[puan]=[];
+        gruplar[puan].push(isim);
+      });
+
+      const puanSirasi=Object.keys(gruplar).map(Number).sort((a,b)=>b-a);
+      const madalyalar=["🥇","🥈","🥉"];
+
+      // İlk 3 farklı puan için kutular
+      puanSirasi.slice(0,3).forEach((puan,idx)=>{
+        const div=document.createElement("div");
+        div.className=`ilk-uc-kutu ilk-${idx+1}`;
+        div.innerHTML=`<span class="madalya">${madalyalar[idx]}</span>
+                       <div class="isim">${gruplar[puan].join("<br>")}</div>
+                       <div class="puan">${puan} puan</div>`;
+        ilkUcWrapper.appendChild(div);
+      });
+
+      // 4. ve sonrası tabloya
+      puanSirasi.slice(3).forEach(puan=>{
+        gruplar[puan].forEach(isim=>{
+          const tr=document.createElement("tr");
+          tr.innerHTML=`<td>${isim}</td><td>${puan}</td>`;
+          govde.appendChild(tr);
+        });
+      });
     }
   </script>
 </body>
